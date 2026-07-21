@@ -6,15 +6,15 @@ export const DFS = (
   startCell: cellInterface,
   endCell: cellInterface
 ): [cellInterface[], number] => {
-  let startTime = Date.now();
+  const startTime = Date.now();
   let endTime;
-  let unvisitedCellsStack: cellInterface[] = [startCell]; //LIFO
-  let visitedCells: cellInterface[] = [];
+  const unvisitedCellsStack: cellInterface[] = [startCell]; //LIFO
+  const visitedCells: cellInterface[] = [];
 
   startCell.isVisited = true;
 
   while (unvisitedCellsStack.length > 0) {
-    let currentCell = unvisitedCellsStack.shift();
+    const currentCell = unvisitedCellsStack.shift();
 
     if (!currentCell) {
       endTime = Date.now();

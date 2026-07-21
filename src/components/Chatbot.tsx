@@ -1,11 +1,38 @@
-import React, { useState, useRef, useEffect } from "react";
-import OpenAI from "openai";
-import { config } from "../config";
+import React, { useEffect, useRef, useState } from "react";
 
-const openai = new OpenAI({
-  apiKey: config.openAiApiKey,
-  dangerouslyAllowBrowser: true,
-});
+const getGuideResponse = (question: string) => {
+  const normalized = question.toLowerCase();
+
+  if (normalized.includes("dijkstra")) {
+    return "Dijkstra's algorithm finds a shortest path by repeatedly visiting the unvisited node with the smallest known distance. It also supports weighted graphs when edge weights are non-negative.";
+  }
+
+  if (normalized.includes("bfs") || normalized.includes("breadth")) {
+    return "Breadth-first search explores the grid one level at a time. On this unweighted grid, it finds a path with the fewest steps.";
+  }
+
+  if (normalized.includes("dfs") || normalized.includes("depth")) {
+    return "Depth-first search follows one route as far as possible before backtracking. It can find a path, but it does not guarantee the shortest one.";
+  }
+
+  if (normalized.includes("start") || normalized.includes("end")) {
+    return "Click one cell to set the start, then another cell to set the destination. After both are placed, additional clicks toggle walls.";
+  }
+
+  if (normalized.includes("wall") || normalized.includes("obstacle")) {
+    return "After choosing the start and destination, click or drag across cells to add or remove walls. Use Clear board to reset everything.";
+  }
+
+  if (normalized.includes("maze")) {
+    return "Choose Random Maze for scattered obstacles or Recursive Maze for a structured maze, then select an algorithm and press the send button to visualize it.";
+  }
+
+  if (normalized.includes("speed")) {
+    return "Use the Speed control to cycle between fast, medium, and slow animation speeds.";
+  }
+
+  return "I can explain Dijkstra, BFS, DFS, start and end points, walls, maze generation, or animation speed.";
+};
 
 const Chatbot: React.FC = () => {
   const [input, setInput] = useState("");
@@ -20,21 +47,13 @@ const Chatbot: React.FC = () => {
     e.preventDefault();
     if (input.trim() === "") return;
 
-    setMessages([...messages, { text: input, isUser: true }]);
+    const question = input.trim();
+    setMessages((previous) => [
+      ...previous,
+      { text: question, isUser: true },
+      { text: getGuideResponse(question), isUser: false },
+    ]);
     setInput("");
-
-    try {
-      const res = await openai.chat.completions.create({
-        model: "gpt-3.5-turbo",
-        messages: [{ role: "user", content: input }],
-      });
-      setMessages((prev) => [
-        ...prev,
-        { text: res.choices[0].message?.content || "No response", isUser: false },
-      ]);
-    } catch (error) {
-      console.error("Error fetching OpenAI response:", error);
-    }
   };
 
   useEffect(() => {
@@ -45,7 +64,7 @@ const Chatbot: React.FC = () => {
 
   return (
     <div className="fixed bottom-20 right-4 bg-white p-4 shadow-lg rounded-lg w-96 max-h-96 overflow-y-auto">
-      <h2 className="text-lg font-bold mb-2">Chatbot</h2>
+      <h2 className="text-lg font-bold mb-2">Pathfinding guide</h2>
       <div className="mb-4">
         {messages.map((message, index) => (
           <div
@@ -64,11 +83,12 @@ const Chatbot: React.FC = () => {
           type="text"
           value={input}
           onChange={handleInputChange}
-          placeholder="Ask me anything..."
+          placeholder="Ask about BFS, DFS, or Dijkstra..."
+          aria-label="Ask the pathfinding guide"
           className="border p-2 rounded"
         />
         <button type="submit" className="bg-blue-500 text-white p-2 rounded">
-          Send
+          Ask
         </button>
       </form>
     </div>

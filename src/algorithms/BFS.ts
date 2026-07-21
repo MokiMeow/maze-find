@@ -6,16 +6,16 @@ export function BFS(
   startCell: cellInterface,
   endCell: cellInterface
 ): [cellInterface[], number] {
-  let startTime = Date.now();
+  const startTime = Date.now();
   let endTime;
 
-  let unvisitedCellsQueue: cellInterface[] = [startCell]; // FIFO queue
-  let visitedCells: cellInterface[] = [];
+  const unvisitedCellsQueue: cellInterface[] = [startCell]; // FIFO queue
+  const visitedCells: cellInterface[] = [];
 
   startCell.isVisited = true;
 
   while (unvisitedCellsQueue.length > 0) {
-    let currentCell = unvisitedCellsQueue.pop();
+    const currentCell = unvisitedCellsQueue.pop();
 
     if (!currentCell) {
       endTime = Date.now();

@@ -20,8 +20,8 @@ const traverseFurtherInGrid = (
   currentCell: cellInterface,
   grid: cellInterface[][]
 ) => {
-  let remainingNeighbors = getNeighbors(currentCell, grid);
-  for (let cell of remainingNeighbors) {
+  const remainingNeighbors = getNeighbors(currentCell, grid);
+  for (const cell of remainingNeighbors) {
     cell.distance = currentCell.distance + 1;
     cell.previousCell = currentCell;
   }
@@ -32,14 +32,14 @@ export const Dijkstra = (
   startCell: cellInterface,
   endCell: cellInterface
 ) => {
-  let startTime = Date.now();
+  const startTime = Date.now();
   let endTime;
-  let unvisitedCells = getCells(grid); // clone
+  const unvisitedCells = getCells(grid); // clone
   startCell.distance = 0;
-  let visitedCells: cellInterface[] = [];
-  while (!!unvisitedCells.length) {
+  const visitedCells: cellInterface[] = [];
+  while (unvisitedCells.length) {
     unvisitedCells.sort((cellA, cellB) => cellA.distance - cellB.distance);
-    let currentCell = unvisitedCells.shift(); // remove 1st cell
+    const currentCell = unvisitedCells.shift(); // remove 1st cell
 
     if (!currentCell) {
       endTime = Date.now();
