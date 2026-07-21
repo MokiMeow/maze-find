@@ -22,8 +22,11 @@ const traverseFurtherInGrid = (
 ) => {
   const remainingNeighbors = getNeighbors(currentCell, grid);
   for (const cell of remainingNeighbors) {
-    cell.distance = currentCell.distance + 1;
-    cell.previousCell = currentCell;
+    const tentativeDistance = currentCell.distance + 1;
+    if (tentativeDistance < cell.distance) {
+      cell.distance = tentativeDistance;
+      cell.previousCell = currentCell;
+    }
   }
 };
 

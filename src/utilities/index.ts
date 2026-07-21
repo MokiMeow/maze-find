@@ -63,14 +63,27 @@ export const getPath = (endPoint: cellInterface) => {
 };
 
 export function getShortestPathCells(endPoint: cellInterface) {
-  const pathCells = [];
+  const pathCells: cellInterface[] = [];
   let currentCell: cellInterface | null = endPoint;
   while (currentCell) {
     pathCells.push(currentCell);
     currentCell = currentCell.previousCell;
   }
-  return pathCells;
+  return pathCells.reverse();
 }
+
+export const resetTraversalState = (
+  grid: cellInterface[][]
+): cellInterface[][] =>
+  grid.map((row) =>
+    row.map((cell) => ({
+      ...cell,
+      isVisited: false,
+      distance: cell.isStartPoint ? 0 : Infinity,
+      previousCell: null,
+      isTarget: false,
+    }))
+  );
 
 export const classNames = (...classes: string[]) => {
   return classes.filter(Boolean).join(" ");

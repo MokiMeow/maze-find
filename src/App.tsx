@@ -4,7 +4,11 @@ import {
   cellInterface,
   optionInterface,
 } from "./interfaces/index.ts";
-import { getCellObj, getPath } from "./utilities/index.ts";
+import {
+  getCellObj,
+  getPath,
+  resetTraversalState,
+} from "./utilities/index.ts";
 import Cell from "./components/Cell.tsx";
 import { SideOver } from "./components/SideOver.tsx";
 import StatSection from "./components/StatSection.tsx";
@@ -91,14 +95,16 @@ const App = () => {
 
   // clear path
   const clearPath = () => {
-    setGridBoardCells((cells) => getCellObj(true, false, cells));
+    setGridBoardCells((cells) => resetTraversalState(cells));
     // only reset path and ignore walls
     resetBoardData();
   };
 
   // clear Board
   const clearBoard = () => {
-    setGridBoardCells((cells) => getCellObj(true, true, cells));
+    setGridBoardCells(getCellObj());
+    setStartPoint(null);
+    setEndPoint(null);
     setMazeOption(0);
     resetBoardData();
   };
@@ -194,7 +200,9 @@ const App = () => {
       alert("Please mark starting and ending point");
       return;
     }
-    const grid = gridBoardCells;
+    resetBoardData();
+    const grid = resetTraversalState(gridBoardCells);
+    setGridBoardCells(grid);
     const start = grid[startPoint.row][startPoint.col];
     const end = grid[endPoint.row][endPoint.col];
     let visitedCells: cellInterface[] = [];
