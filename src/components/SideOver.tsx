@@ -1,4 +1,4 @@
-import React, { Fragment, useEffect, useState } from "react";
+import React, { Fragment } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import { algorithm, props } from "../interfaces/index.ts";
 import { classNames } from "../utilities/index.ts";
@@ -122,17 +122,12 @@ const getAlgoInfo = (type: algorithm | null) => {
 };
 
 export const SideOver: React.FC<props> = ({ algo, onClose }) => {
-  const [info, setInfo] = useState<ReturnType<typeof getAlgoInfo>>(null);
-
-  useEffect(() => {
-    let algorithmInfo = getAlgoInfo(algo);
-    setInfo(algorithmInfo);
-  }, [algo]);
+  const info = getAlgoInfo(algo);
 
   if (!algo || !info) return null;
 
   return (
-    <Transition.Root show={!!algorithm} as={Fragment}>
+    <Transition.Root show={!!algo} as={Fragment}>
       <Dialog as="div" className="relative z-[1000]" onClose={onClose}>
         <Transition.Child
           as={Fragment}

@@ -6,24 +6,23 @@ export const DFS = (
   startCell: cellInterface,
   endCell: cellInterface
 ): [cellInterface[], number] => {
-  let startTime = Date.now();
+  const startTime = Date.now();
   let endTime;
-  let unvisitedCellsStack: cellInterface[] = [startCell]; //LIFO
-  let visitedCells: cellInterface[] = [];
+  const unvisitedCellsStack: cellInterface[] = [startCell]; //LIFO
+  const visitedCells: cellInterface[] = [];
+  const queuedCells = new Set<number>([startCell.cellNumber]);
 
   startCell.isVisited = true;
 
   while (unvisitedCellsStack.length > 0) {
-    let currentCell = unvisitedCellsStack.shift();
+    const currentCell = unvisitedCellsStack.pop();
 
     if (!currentCell) {
       endTime = Date.now();
       return [visitedCells, endTime - startTime];
     }
 
-    const { col, row, cellNumber, isVisited } = currentCell;
-
-    if (cellNumber !== startCell.cellNumber && isVisited) continue; // we don't need to operate on start cell
+    const { col, row, cellNumber } = currentCell;
 
     visitedCells.push(currentCell);
 
@@ -37,44 +36,52 @@ export const DFS = (
       // right
       col + 1 < grid[0].length &&
       !grid[row][col + 1].isWall &&
-      !grid[row][col + 1].isVisited
+      !queuedCells.has(grid[row][col + 1].cellNumber)
     ) {
-      grid[row][col + 1].previousCell = currentCell;
-      unvisitedCellsStack.unshift(grid[row][col + 1]);
-      currentCell.isVisited = true;
+      const neighbor = grid[row][col + 1];
+      neighbor.previousCell = currentCell;
+      neighbor.isVisited = true;
+      queuedCells.add(neighbor.cellNumber);
+      unvisitedCellsStack.push(neighbor);
     }
 
     if (
       //top
       row - 1 >= 0 &&
       !grid[row - 1][col].isWall &&
-      !grid[row - 1][col].isVisited
+      !queuedCells.has(grid[row - 1][col].cellNumber)
     ) {
-      grid[row - 1][col].previousCell = currentCell;
-      unvisitedCellsStack.unshift(grid[row - 1][col]);
-      currentCell.isVisited = true;
+      const neighbor = grid[row - 1][col];
+      neighbor.previousCell = currentCell;
+      neighbor.isVisited = true;
+      queuedCells.add(neighbor.cellNumber);
+      unvisitedCellsStack.push(neighbor);
     }
 
     if (
       // bottom
       row + 1 < grid.length &&
       !grid[row + 1][col].isWall &&
-      !grid[row + 1][col].isVisited
+      !queuedCells.has(grid[row + 1][col].cellNumber)
     ) {
-      grid[row + 1][col].previousCell = currentCell;
-      unvisitedCellsStack.unshift(grid[row + 1][col]);
-      currentCell.isVisited = true;
+      const neighbor = grid[row + 1][col];
+      neighbor.previousCell = currentCell;
+      neighbor.isVisited = true;
+      queuedCells.add(neighbor.cellNumber);
+      unvisitedCellsStack.push(neighbor);
     }
 
     if (
       //left
       col - 1 >= 0 &&
       !grid[row][col - 1].isWall &&
-      !grid[row][col - 1].isVisited
+      !queuedCells.has(grid[row][col - 1].cellNumber)
     ) {
-      grid[row][col - 1].previousCell = currentCell;
-      unvisitedCellsStack.unshift(grid[row][col - 1]);
-      currentCell.isVisited = true;
+      const neighbor = grid[row][col - 1];
+      neighbor.previousCell = currentCell;
+      neighbor.isVisited = true;
+      queuedCells.add(neighbor.cellNumber);
+      unvisitedCellsStack.push(neighbor);
     }
   }
   endTime = Date.now();

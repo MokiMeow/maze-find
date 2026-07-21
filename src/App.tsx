@@ -1,10 +1,14 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   algorithm,
   cellInterface,
   optionInterface,
 } from "./interfaces/index.ts";
-import { getCellObj, getPath } from "./utilities/index.ts";
+import {
+  getCellObj,
+  getPath,
+  resetTraversalState,
+} from "./utilities/index.ts";
 import Cell from "./components/Cell.tsx";
 import { SideOver } from "./components/SideOver.tsx";
 import StatSection from "./components/StatSection.tsx";
@@ -32,8 +36,7 @@ import { IoSend } from "react-icons/io5";
 import { AiOutlineSliders } from "react-icons/ai";
 
 const App = () => {
-  // useRef
-  const gridBoardCells = useRef(getCellObj());
+  const [gridBoardCells, setGridBoardCells] = useState(getCellObj);
 
   // useState
   const [startPoint, setStartPoint] = useState<cellInterface | null>(null);
@@ -44,7 +47,6 @@ const App = () => {
   const [cellsTraveled, setCellsTraveled] = useState(0);
   const [timeTaken, setTimeTaken] = useState(0);
   const [isMouseDown, setIsMouseDown] = useState(false);
-  const [renderFlag, setRenderFlag] = useState(false);
   const [mazeOption, setMazeOption] = useState(0);
 
   const [selectedAlgo, setSelectedAlgo] = useState<optionInterface | null>(
@@ -93,49 +95,70 @@ const App = () => {
 
   // clear path
   const clearPath = () => {
-    gridBoardCells.current = getCellObj(true, false, gridBoardCells.current);
+    setGridBoardCells((cells) => resetTraversalState(cells));
     // only reset path and ignore walls
     resetBoardData();
   };
 
   // clear Board
   const clearBoard = () => {
-    gridBoardCells.current = getCellObj(true, true, gridBoardCells.current);
+    setGridBoardCells(getCellObj());
+    setStartPoint(null);
+    setEndPoint(null);
     setMazeOption(0);
     resetBoardData();
   };
 
   // on Mouse Enter
   const onMouseEnter = (indRow: number, indCol: number) => {
-    setRenderFlag(!renderFlag);
-    let element = gridBoardCells.current[indRow];
     if (!isMouseDown) return;
+    const element = gridBoardCells[indRow];
     if (element[indCol].isStartPoint || element[indCol].isEndPoint) return;
 
-    element[indCol].isWall = !element[indCol].isWall;
+    setGridBoardCells((cells) =>
+      cells.map((row, rowIndex) =>
+        rowIndex === indRow
+          ? row.map((cell, colIndex) =>
+              colIndex === indCol ? { ...cell, isWall: !cell.isWall } : cell
+            )
+          : row
+      )
+    );
   };
 
   // on Cell Click
   const onCellClick = (cell: cellInterface, indRow: number, indCol: number) => {
-    let clickedCell = gridBoardCells.current[indRow][indCol];
+    const clickedCell = gridBoardCells[indRow][indCol];
+    const updateClickedCell = (updates: Partial<cellInterface>) => {
+      setGridBoardCells((cells) =>
+        cells.map((row, rowIndex) =>
+          rowIndex === indRow
+            ? row.map((currentCell, colIndex) =>
+                colIndex === indCol
+                  ? { ...currentCell, ...updates }
+                  : currentCell
+              )
+            : row
+        )
+      );
+    };
     if (clickedCell.isWall) {
-      clickedCell.isWall = false;
+      updateClickedCell({ isWall: false });
       return;
     }
     if (cell.cellNumber === startPoint?.cellNumber) {
       setStartPoint(null);
-      clickedCell.isStartPoint = false;
-      clickedCell.distance = Infinity;
+      updateClickedCell({ isStartPoint: false, distance: Infinity });
       return;
     }
     if (cell.cellNumber === endPoint?.cellNumber) {
       setEndPoint(null);
-      clickedCell.isEndPoint = false;
+      updateClickedCell({ isEndPoint: false });
       return;
     }
 
     if (startPoint && endPoint) {
-      clickedCell.isWall = true;
+      updateClickedCell({ isWall: true });
       return;
     }
     if (!startPoint) {
@@ -144,14 +167,13 @@ const App = () => {
         isStartPoint: true,
         distance: 0,
       });
-      clickedCell.isStartPoint = true;
-      clickedCell.distance = 0;
+      updateClickedCell({ isStartPoint: true, distance: 0 });
     } else if (startPoint) {
       setEndPoint({
         ...clickedCell,
         isEndPoint: true,
       });
-      clickedCell.isEndPoint = true;
+      updateClickedCell({ isEndPoint: true });
     }
   };
 
@@ -163,24 +185,12 @@ const App = () => {
     for (let i = 0; i < visitedCells.length; i++) {
       setTimeout(() => {
         const cell = visitedCells[i];
-        let item = document.getElementById(`cell-${cell.row}-${cell.col}`);
+        const item = document.getElementById(`cell-${cell.row}-${cell.col}`);
         if (item) item.className += " cell-visited";
         if (cell.isTarget) {
           setFoundPath(path);
         }
       }, (getSpeedMultiplier().algo || 10) * i);
-    }
-  };
-
-  // animate path
-  const animatePath = (path: cellInterface[]) => {
-    for (let i = 0; i < path.length; i++) {
-      setTimeout(() => {
-        const cell = path[i];
-        setCellsTraveled(i + 1);
-        let item = document.getElementById(`cell-${cell.row}-${cell.col}`);
-        if (item) item.className += " cell-path";
-      }, (getSpeedMultiplier().path || 25) * i);
     }
   };
 
@@ -190,26 +200,31 @@ const App = () => {
       alert("Please mark starting and ending point");
       return;
     }
-    let grid = gridBoardCells.current;
-    let start = grid[startPoint.row][startPoint.col];
-    let end = grid[endPoint.row][endPoint.col];
+    resetBoardData();
+    const grid = resetTraversalState(gridBoardCells);
+    setGridBoardCells(grid);
+    const start = grid[startPoint.row][startPoint.col];
+    const end = grid[endPoint.row][endPoint.col];
     let visitedCells: cellInterface[] = [];
     switch (type) {
-      case algorithm.DIJKSTRA:
-        let [DCells, DTime] = Dijkstra(grid, start, end) || [];
+      case algorithm.DIJKSTRA: {
+        const [DCells, DTime] = Dijkstra(grid, start, end) || [];
         visitedCells = DCells || [];
         setTimeTaken(DTime || 0);
         break;
-      case algorithm.DFS:
-        let [DFSCells, DFSTime] = DFS(grid, start, end) || [];
+      }
+      case algorithm.DFS: {
+        const [DFSCells, DFSTime] = DFS(grid, start, end) || [];
         visitedCells = DFSCells || [];
         setTimeTaken(DFSTime || 0);
         break;
-      case algorithm.BFS:
-        let [BFSCells, BFSTime] = BFS(grid, start, end) || [];
+      }
+      case algorithm.BFS: {
+        const [BFSCells, BFSTime] = BFS(grid, start, end) || [];
         visitedCells = BFSCells || [];
         setTimeTaken(BFSTime || 0);
         break;
+      }
     }
     const path = getPath(end);
     setCellsScanned(visitedCells.length);
@@ -217,10 +232,19 @@ const App = () => {
   };
 
   useEffect(() => {
-    if (foundPath && startPoint && endPoint) {
-      animatePath(foundPath);
-    }
-  }, [foundPath]);
+    if (!foundPath || !startPoint || !endPoint) return;
+
+    const pathDelay = speed === "fast" ? 15 : speed === "slow" ? 125 : 20;
+    const timers = foundPath.map((cell, index) =>
+      window.setTimeout(() => {
+        setCellsTraveled(index + 1);
+        const item = document.getElementById(`cell-${cell.row}-${cell.col}`);
+        if (item) item.className += " cell-path";
+      }, pathDelay * index)
+    );
+
+    return () => timers.forEach(window.clearTimeout);
+  }, [foundPath, startPoint, endPoint, speed]);
 
   return (
     <div className="w-full max-w-6xl h-full flex flex-col md:flex-row mx-auto items-center justify-center md:pt-6 lg:p-6 bg-white">
@@ -340,7 +364,6 @@ const App = () => {
                   className="md:w-1/2 md:gap-2 select-none flex flex-col items-center justify-center border-0 md:border-2 border-orange-300 rounded-lg cursor-pointer md:p-4"
                   onClick={() => {
                     clearBoard();
-                    setRenderFlag(!renderFlag);
                   }}
                 >
                   <span className="w-8 h-8 bg-orange-500 rounded-full p-3 box-content md:box-border md:bg-transparent md:w-full md:h-full">
@@ -379,10 +402,15 @@ const App = () => {
                   )}
                   onClick={() => {
                     setMazeOption(1);
-                    setRenderFlag(!renderFlag);
                     clearBoard();
                     setMazeOption(1);
-                    generateRandomMaze(gridBoardCells.current);
+                    setGridBoardCells((cells) => {
+                      const nextCells = cells.map((row) =>
+                        row.map((cell) => ({ ...cell }))
+                      );
+                      generateRandomMaze(nextCells);
+                      return nextCells;
+                    });
                   }}
                 >
                   <span className="w-10 h-10 bg-black rounded-full p-2 box-content md:box-border md:bg-transparent md:w-full md:h-full">
@@ -401,14 +429,15 @@ const App = () => {
                     "z-[20] fixed bottom-[254px] left-0 md:relative md:bottom-0 md:w-1/2 select-none flex flex-col items-center justify-center border-0 md:border-2 rounded-lg cursor-pointer p-4"
                   )}
                   onClick={() => {
-                    setRenderFlag(!renderFlag);
                     clearBoard();
                     setMazeOption(2);
-                    generateRecursiveMaze(
-                      gridBoardCells.current,
-                      startPoint,
-                      endPoint
-                    );
+                    setGridBoardCells((cells) => {
+                      const nextCells = cells.map((row) =>
+                        row.map((cell) => ({ ...cell }))
+                      );
+                      generateRecursiveMaze(nextCells, startPoint, endPoint);
+                      return nextCells;
+                    });
                   }}
                 >
                   <span className="w-10 h-10 bg-black rounded-full p-2 box-content md:box-border md:bg-transparent md:w-full md:h-full">
@@ -463,7 +492,7 @@ const App = () => {
 
           {/* grid */}
           <div className="grid grid-cols-gridmap w-full h-full">
-            {gridBoardCells.current.map((row, rowIndex) => {
+            {gridBoardCells.map((row, rowIndex) => {
               return (
                 <React.Fragment key={rowIndex}>
                   {row.map((cell, colIndex) => {
@@ -483,7 +512,9 @@ const App = () => {
                         onClick={() => {
                           onCellClick(cell, rowIndex, colIndex);
                         }}
-                        {...cell}
+                        isWall={cell.isWall}
+                        isStartPoint={cell.isStartPoint}
+                        isEndPoint={cell.isEndPoint}
                       />
                     );
                   })}

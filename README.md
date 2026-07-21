@@ -26,23 +26,25 @@ Fascinated by pathfinding and how algorithms tackle navigation problems? This in
 - Clone the Repository:
 
 ```Bash
-git clone https://github.com/Abhishek-k-git/Path-Finding-Visualizer.git
+git clone https://github.com/MokiMeow/maze-find.git
 ```
 
 - Install Dependencies:
 
 ```Bash
-cd path-finding-visualizer
-npm install
+cd maze-find
+npm ci
 ```
 
 - Start the Development Server:
 
 ```Bash
-npm start
+npm run dev
 ```
 
-Explore! Head over to http://localhost:3000 in your browser to unleash your pathfinding adventures.
+Open the local URL shown by Vite (normally http://localhost:5173).
+
+The built-in pathfinding guide is deterministic and runs entirely in the browser. It does not require or expose an API key.
 
 ##### How to Use:
 

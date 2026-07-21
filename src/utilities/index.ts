@@ -18,13 +18,13 @@ export const getCellObj = (
   resetOnlyWall: boolean = false,
   grid?: cellInterface[][]
 ): cellInterface[][] => {
-  let gridCells: cellInterface[][] = grid || [];
+  const gridCells: cellInterface[][] = grid || [];
   let cellNumber: number = 0;
-  let rowNum: number = gridSize.ROWS;
-  let colNum: number = gridSize.COLS;
+  const rowNum: number = gridSize.ROWS;
+  const colNum: number = gridSize.COLS;
 
   for (let indRow = 0; indRow < rowNum; indRow++) {
-    let currRow: cellInterface[] = [];
+    const currRow: cellInterface[] = [];
     for (let indCol = 0; indCol < colNum; indCol++) {
       if ((resetOnlyPath || resetOnlyWall) && grid) {
         grid[indRow][indCol].isVisited = false;
@@ -48,7 +48,7 @@ export const getCellObj = (
 };
 
 export const getCells = (grid: cellInterface[][]) => {
-  let cellsArr: cellInterface[] = [];
+  const cellsArr: cellInterface[] = [];
   grid.forEach((row) => {
     row.forEach((cell) => {
       cellsArr.push(cell);
@@ -58,26 +58,39 @@ export const getCells = (grid: cellInterface[][]) => {
 };
 
 export const getPath = (endPoint: cellInterface) => {
-  let path = getShortestPathCells(endPoint) || [];
+  const path = getShortestPathCells(endPoint) || [];
   return path;
 };
 
 export function getShortestPathCells(endPoint: cellInterface) {
-  let pathCells = [];
+  const pathCells: cellInterface[] = [];
   let currentCell: cellInterface | null = endPoint;
   while (currentCell) {
     pathCells.push(currentCell);
     currentCell = currentCell.previousCell;
   }
-  return pathCells;
+  return pathCells.reverse();
 }
+
+export const resetTraversalState = (
+  grid: cellInterface[][]
+): cellInterface[][] =>
+  grid.map((row) =>
+    row.map((cell) => ({
+      ...cell,
+      isVisited: false,
+      distance: cell.isStartPoint ? 0 : Infinity,
+      previousCell: null,
+      isTarget: false,
+    }))
+  );
 
 export const classNames = (...classes: string[]) => {
   return classes.filter(Boolean).join(" ");
 };
 
 export const generateOddRand = (numArr: number[]) => {
-  let max = numArr.length - 1;
+  const max = numArr.length - 1;
   let randNum = Math.floor(Math.random() * max);
 
   if (randNum % 2 === 0) {
@@ -97,9 +110,9 @@ export const generateRandWithin = (maxVal: number) => {
 };
 
 export const generateRandomMaze = (grid: cellInterface[][]) => {
-  let gridArr = getCells(grid);
+  const gridArr = getCells(grid);
   for (let indRow = 0; indRow < gridArr.length; indRow++) {
-    let element = gridArr[indRow];
+    const element = gridArr[indRow];
     if (element.isStartPoint || element.isEndPoint) continue;
     element.isWall = element.cellNumber % Math.ceil(Math.random() * 10) === 0;
   }
@@ -119,7 +132,7 @@ const addWalls = (
 
   if (direction === "up-down") {
     if (vertical.length === 2) return;
-    for (let cellRow of vertical) {
+    for (const cellRow of vertical) {
       if (
         (cellRow === startNode?.row && num === startNode?.col) ||
         (cellRow === finishNode?.row && num === finishNode?.col)
@@ -131,7 +144,7 @@ const addWalls = (
     }
   } else {
     if (horizontal.length === 2) return;
-    for (let cellCol of horizontal) {
+    for (const cellCol of horizontal) {
       if (
         (num === startNode?.row && cellCol === startNode?.col) ||
         (num === finishNode?.row && cellCol === finishNode?.col)
@@ -143,14 +156,14 @@ const addWalls = (
     }
   }
   if (!isStartFinish) {
-    let rand = generateRandWithin(cellToBeWall.length);
+    const rand = generateRandWithin(cellToBeWall.length);
     // Add gap into the wall
     cellToBeWall = [
       ...cellToBeWall.slice(0, rand),
       ...cellToBeWall.slice(rand + 1),
     ];
   }
-  for (let wall of cellToBeWall) {
+  for (const wall of cellToBeWall) {
     grid[wall[0]][wall[1]].isWall = true;
   }
 };
@@ -214,10 +227,10 @@ export const generateRecursiveMaze = (
   startNode: cellInterface | null,
   finishNode: cellInterface | null
 ) => {
-  let horizontal = Array(grid[0].length)
+  const horizontal = Array(grid[0].length)
     .fill("_")
     .map((_, i) => i);
-  let vertical = Array(grid.length)
+  const vertical = Array(grid.length)
     .fill("_")
     .map((_, i) => i);
 

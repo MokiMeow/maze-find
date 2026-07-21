@@ -4,17 +4,16 @@ import { cellInterface } from "../interfaces/index.ts";
 import { RiMapPin5Line } from "react-icons/ri";
 import { AiOutlineTrophy } from "react-icons/ai";
 
-const Cell: React.FC<cellInterface & HTMLAttributes<HTMLDivElement>> = ({
-  cellNumber,
-  row,
-  col,
-  isVisited,
+type CellProps = Pick<
+  cellInterface,
+  "isWall" | "isStartPoint" | "isEndPoint"
+> &
+  HTMLAttributes<HTMLDivElement>;
+
+const Cell: React.FC<CellProps> = ({
   isWall,
   isStartPoint,
   isEndPoint,
-  distance,
-  previousCell,
-  isTarget,
   ...props
 }) => {
   return (
